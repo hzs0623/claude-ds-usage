@@ -9,7 +9,7 @@ description = "统计 Claude Code 调用 DeepSeek 的 token 用量与费用，�
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "zesihuang" }]
+authors = [{ name = "hzs0623" }]
 keywords = ["claude-code", "deepseek", "usage", "tokens", "cost", "statusline"]
 classifiers = [
     "Programming Language :: Python :: 3",
