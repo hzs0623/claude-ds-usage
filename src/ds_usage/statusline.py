@@ -24,14 +24,17 @@ DEBUG_PATH = os.path.expanduser("~/.cache/ds-usage/statusline-debug.jsonl")
 def resolve_transcript(payload: dict, root: str) -> str:
     """定位当前会话文件。
 
-    优先用 session_id 精确匹配 —— 多终端并行时 transcript_path 可能不是本会话的，
-    只依赖它会把两个终端的数据混在一起。
+    session_id 是权威来源：命中同名 .jsonl 就用它；带了 session_id 但文件还不存在
+    （刚开的新会话），就返回空，绝不退回 transcript_path —— 那时它往往还指向
+    上一个会话，会让新会话显示旧数据。
+    只有 payload 完全没给 session_id 时，才退回 transcript_path。
     """
     session_id = payload.get("session_id") or payload.get("sessionId")
     if session_id:
         matches = glob.glob(os.path.join(root, "*", str(session_id) + ".jsonl"))
         if matches:
             return max(matches, key=os.path.getmtime)
+        return ""
     return (payload.get("transcript_path") or payload.get("transcriptPath") or "")
 
 

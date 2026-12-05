@@ -107,7 +107,11 @@ dsu --statusline     # 状态栏模式（Claude Code 会通过 stdin 传入会�
 
 ### 多终端并行
 
-状态栏的「本次」优先用 stdin payload 里的 `session_id` 去 `~/.claude/projects/*/` 下匹配同名 `.jsonl`，匹配不到才退回 `transcript_path`。所以同一时间开多个 Claude Code 窗口，每行只统计自己那一个会话，互不串数据。
+状态栏的「本次」以 stdin payload 里的 `session_id` 为准，去 `~/.claude/projects/*/` 下匹配同名 `.jsonl`。
+
+- 匹配到：只统计这个会话。
+- 带 `session_id` 但文件还没落盘（刚开的新会话）：`本次` 整段不显示，只留 today 和余额，避免继承上一个会话的数字。
+- payload 完全没有 `session_id` 时，才退回 `transcript_path`。
 
 ## 自定义价目
 
