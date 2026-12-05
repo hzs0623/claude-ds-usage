@@ -21,7 +21,7 @@ DS │ 入 68.3k  出 656 │ 缓存 79%  上下文 1% │ 余额 4.95 │ 今�
 ### 直接用（不需要安装）
 
 ```bash
-git clone https://github.com/<your-name>/claude-ds-usage.git
+git clone https://github.com/hzs0623/claude-ds-usage.git
 cd claude-ds-usage
 ./dsu
 ```
