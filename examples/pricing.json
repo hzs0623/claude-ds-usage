@@ -1,0 +1,24 @@
+{
+  "_comment": "放到 ~/.config/ds-usage/pricing.json 生效。单价单位＝货币/每百万 tokens，每项为 [空闲时段, 高峰时段]。",
+  "currency": "¥",
+  "models": {
+    "deepseek-flash": {
+      "hit":  [0.02, 0.04],
+      "miss": [1.0, 2.0],
+      "out":  [4.0, 8.0]
+    },
+    "deepseek-v4-pro": {
+      "hit":  [0.15, 0.30],
+      "miss": [4.5, 9.0],
+      "out":  [13.5, 27.0]
+    }
+  },
+  "aliases": {
+    "deepseek-v4-flash": "deepseek-flash",
+    "deepseek-chat": "deepseek-flash",
+    "deepseek-reasoner": "deepseek-v4-pro"
+  },
+  "holidays": ["2026-01-01", "2026-05-01"],
+  "peak_days": [0, 1, 2, 3, 4],
+  "peak_windows": [[9, 12], [14, 18]]
+}

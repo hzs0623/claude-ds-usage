@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-ds-usage"
+version = "0.1.0"
+description = "统计 Claude Code 调用 DeepSeek 的 token 用量与费用，支持终端状态栏常驻显示"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "zesihuang" }]
+keywords = ["claude-code", "deepseek", "usage", "tokens", "cost", "statusline"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Environment :: Console",
+]
+
+[project.scripts]
+dsu = "ds_usage.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

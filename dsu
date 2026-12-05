@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# 无需安装即可运行：./dsu --days 7
+set -e
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); from ds_usage.cli import main; sys.exit(main(sys.argv[2:]))' "$DIR/src" "$@"
