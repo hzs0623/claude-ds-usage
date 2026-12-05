@@ -1,7 +1,10 @@
 """Claude Code 状态栏输出。"""
 from __future__ import annotations
 
+import glob
+import json
 import os
+import time
 from datetime import datetime
 from typing import List
 
@@ -13,6 +16,40 @@ from .report import C, aggregate, fmt_k
 SHOW_BALANCE = os.environ.get("DSU_STATUSLINE_BALANCE", "1") != "0"
 ICON_IN = os.environ.get("DSU_ICON_IN", "↑")
 ICON_OUT = os.environ.get("DSU_ICON_OUT", "↓")
+SHOW_SESSION = os.environ.get("DSU_SHOW_SESSION", "") not in ("", "0")
+DEBUG = os.environ.get("DSU_STATUSLINE_DEBUG", "") not in ("", "0")
+DEBUG_PATH = os.path.expanduser("~/.cache/ds-usage/statusline-debug.jsonl")
+
+
+def resolve_transcript(payload: dict, root: str) -> str:
+    """定位当前会话文件。
+
+    优先用 session_id 精确匹配 —— 多终端并行时 transcript_path 可能不是本会话的，
+    只依赖它会把两个终端的数据混在一起。
+    """
+    session_id = payload.get("session_id") or payload.get("sessionId")
+    if session_id:
+        matches = glob.glob(os.path.join(root, "*", str(session_id) + ".jsonl"))
+        if matches:
+            return max(matches, key=os.path.getmtime)
+    return (payload.get("transcript_path") or payload.get("transcriptPath") or "")
+
+
+def debug_dump(payload: dict, path: str) -> None:
+    if not DEBUG:
+        return
+    try:
+        os.makedirs(os.path.dirname(DEBUG_PATH), exist_ok=True)
+        with open(DEBUG_PATH, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": time.time(), "resolved": path, "payload": payload},
+                                ensure_ascii=False) + "\n")
+        # 只保留最后 20 条
+        with open(DEBUG_PATH, "r", encoding="utf-8") as fh:
+            lines = fh.readlines()[-20:]
+        with open(DEBUG_PATH, "w", encoding="utf-8") as fh:
+            fh.writelines(lines)
+    except OSError:
+        pass
 
 
 def session_records(path: str, pricing: Pricing):
@@ -51,7 +88,8 @@ def _model_label(raw) -> str:
     return name or "ds"
 
 
-def render(path: str, pricing: Pricing, root: str, style: str = "full", model=None) -> str:
+def render(path: str, pricing: Pricing, root: str, style: str = "full", model=None,
+           session_id=None) -> str:
     session = session_records(path, pricing)
     session_totals = aggregate(session, pricing)
 
@@ -66,15 +104,16 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
         return C("33;1", _money(pricing, value))
 
     label = _model_label(model or (session[-1].model if session else ""))
+    tag = C("2", "·" + str(session_id)[:4]) if (SHOW_SESSION and session_id) else ""
 
     if style == "compact":
         if session_totals.requests:
-            parts = [C("35;1", label),
+            parts = [C("35;1", label) + tag,
                      C("36;1", ICON_IN + fmt_k(session_totals.total_input)),
                      C("35;1", ICON_OUT + fmt_k(session_totals.output)),
                      C("33;1", _money(pricing, session_totals.cost))]
         else:
-            parts = [C("35;1", label),
+            parts = [C("35;1", label) + tag,
                      C("2", "today"),
                      C("36;1", ICON_IN + fmt_k(today_totals.total_input)),
                      C("35;1", ICON_OUT + fmt_k(today_totals.output)),
@@ -92,7 +131,7 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
     context_pct = min(context / float(window) * 100, 100) if window else 0
 
     sep = C("2", "│")
-    parts: List[str] = [C("35;1", label)]
+    parts: List[str] = [C("35;1", label) + tag]
     if session_totals.requests:
         parts.append(C("2", "本次") + " "
                      + _tokens(session_totals.total_input,

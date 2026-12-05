@@ -102,6 +102,12 @@ dsu --statusline     # 状态栏模式（Claude Code 会通过 stdin 传入会�
 | `DSU_ICON_IN` | `↑` | 输入 token 的图标，可换成 `⇡` 或 emoji |
 | `DSU_ICON_OUT` | `↓` | 输出 token 的图标 |
 | `DSU_COLOR` | `1` | 设为 `0` 关闭颜色 |
+| `DSU_SHOW_SESSION` | 关闭 | 设为 `1` 在模型名后显示会话 id 前 4 位，便于区分多个终端 |
+| `DSU_STATUSLINE_DEBUG` | 关闭 | 设为 `1` 把每次状态栏收到的 payload 写入 `~/.cache/ds-usage/statusline-debug.jsonl`（保留最近 20 条） |
+
+### 多终端并行
+
+状态栏的「本次」优先用 stdin payload 里的 `session_id` 去 `~/.claude/projects/*/` 下匹配同名 `.jsonl`，匹配不到才退回 `transcript_path`。所以同一时间开多个 Claude Code 窗口，每行只统计自己那一个会话，互不串数据。
 
 ## 自定义价目
 

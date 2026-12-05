@@ -49,9 +49,11 @@ def main(argv=None) -> int:
 
     if args.statusline:
         payload = _payload_from_stdin()
-        path = payload.get("transcript_path") or ""
+        path = statusline_mod.resolve_transcript(payload, args.root)
+        statusline_mod.debug_dump(payload, path)
         print(statusline_mod.render(path, pricing, args.root, args.style,
-                                    model=payload.get("model")))
+                                    model=payload.get("model"),
+                                    session_id=payload.get("session_id") or payload.get("sessionId")))
         return 0
 
     stats = {}
