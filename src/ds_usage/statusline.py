@@ -44,13 +44,10 @@ def _money(pricing: Pricing, value: float) -> str:
 
 
 def _model_label(raw) -> str:
-    """取展示用的模型名：去掉 deepseek- 前缀和 [1m] 之类的后缀。"""
+    """取展示用的模型名，原样显示，不做任何缩写。"""
     if isinstance(raw, dict):
         raw = raw.get("display_name") or raw.get("id") or ""
-    name = str(raw or "")
-    name = name.split("[")[0].strip()
-    if name.lower().startswith("deepseek-"):
-        name = name[len("deepseek-"):]
+    name = str(raw or "").strip()
     return name or "ds"
 
 
