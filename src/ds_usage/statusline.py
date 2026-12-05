@@ -81,7 +81,7 @@ def _tokens(total_in: int, miss_in: int, out: int) -> str:
 
 def _sum_tokens(totals) -> str:
     """今日总 token 量：输入（命中 + 未命中）加输出。"""
-    return C("36;1", "Σ" + fmt_k(totals.total_input + totals.output))
+    return C("36;1", fmt_k(totals.total_input + totals.output)) + " " + C("2", "tokens")
 
 
 def _money(pricing: Pricing, value: float) -> str:
