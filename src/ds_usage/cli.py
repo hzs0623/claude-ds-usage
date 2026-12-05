@@ -35,14 +35,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _transcript_path_from_stdin() -> str:
+def _payload_from_stdin() -> dict:
     try:
         payload = json.load(sys.stdin)
     except ValueError:
-        return ""
-    if isinstance(payload, dict):
-        return payload.get("transcript_path") or ""
-    return ""
+        return {}
+    return payload if isinstance(payload, dict) else {}
 
 
 def main(argv=None) -> int:
@@ -50,8 +48,10 @@ def main(argv=None) -> int:
     pricing = Pricing.load(args.pricing)
 
     if args.statusline:
-        path = _transcript_path_from_stdin()
-        print(statusline_mod.render(path, pricing, args.root, args.style))
+        payload = _payload_from_stdin()
+        path = payload.get("transcript_path") or ""
+        print(statusline_mod.render(path, pricing, args.root, args.style,
+                                    model=payload.get("model")))
         return 0
 
     stats = {}
