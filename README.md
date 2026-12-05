@@ -5,7 +5,7 @@
 > 为什么需要它：Claude Code 自带的 `/cost` 只认 Anthropic 的模型名。当你把 `ANTHROPIC_BASE_URL` 指向 DeepSeek 后，模型名是 `deepseek-flash` 这类，Claude Code 认不出来，费用会显示成 0 或按 Anthropic 价格乱算。
 
 ```
-deepseek-flash[1m] │ 本次 ↑68.3k ↓656 ¥0.0340 │ today 152.3k tokens ¥0.0840 │ ctx 27% │ 余额 3.78
+deepseek-flash[1m] │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78
 ```
 
 最左边是当前模型，完整显示不做缩写（包括 `[1m]` 这类上下文标记）。往后四段依次是：**本次**（本会话输入 `↑`、输出 `↓`、花费）、**today**（今日全部会话的 token 总量与花费）、**ctx**（上下文窗口占用）、**余额**。
@@ -84,7 +84,7 @@ dsu --statusline     # 状态栏模式（Claude Code 会通过 stdin 传入会�
 
 | 样式 | 输出 |
 | --- | --- |
-| `full`（默认） | `deepseek-flash[1m] │ 本次 ↑68.3k ↓656 ¥0.0340 │ today 152.3k tokens ¥0.0840 │ ctx 27% │ 余额 3.78` |
+| `full`（默认） | `deepseek-flash[1m] │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78` |
 | `compact` | `deepseek-flash[1m] ↑68.3k ↓656 ¥0.0183 · 4.91` |
 | `minimal` | `¥0.0840` |
 

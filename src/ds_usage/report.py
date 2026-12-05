@@ -32,6 +32,16 @@ def pad(text: str, size: int, align: str = "left") -> str:
     return (" " * gap + text) if align == "right" else (text + " " * gap)
 
 
+def fmt_m(n: int) -> str:
+    """状态栏用：统一以 M 为单位，万以下才写原值。"""
+    n = int(n or 0)
+    if n >= 10_000:
+        return "%.2fM" % (n / 1_000_000.0)
+    if n >= 1000:
+        return "%.3fM" % (n / 1_000_000.0)
+    return str(n)
+
+
 def fmt_k(n: int) -> str:
     if n >= 1_000_000:
         return "%.2fM" % (n / 1_000_000.0)

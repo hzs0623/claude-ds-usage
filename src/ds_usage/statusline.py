@@ -11,7 +11,7 @@ from typing import List
 from .balance import balance_cached
 from .logparse import DEFAULT_TAIL_BYTES, iter_records, read_transcript
 from .pricing import BEIJING, Pricing
-from .report import C, aggregate, fmt_k
+from .report import C, aggregate, fmt_m
 
 SHOW_BALANCE = os.environ.get("DSU_STATUSLINE_BALANCE", "1") != "0"
 ICON_IN = os.environ.get("DSU_ICON_IN", "↑")
@@ -102,11 +102,11 @@ def _ctx_tone(pct: float) -> str:
 
 def _sum_tokens(totals) -> str:
     """今日总 token 量：输入（命中 + 未命中）加输出。"""
-    return C("36;1", fmt_k(totals.total_input + totals.output)) + " " + C("2", "tokens")
+    return C("36;1", fmt_m(totals.total_input + totals.output)) + " " + C("2", "tokens")
 
 
 def _money(pricing: Pricing, value: float) -> str:
-    return "%s%.4f" % (pricing.currency, value)
+    return "%s%.2f" % (pricing.currency, value)
 
 
 def _model_label(raw) -> str:
@@ -138,8 +138,8 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
     if style == "compact":
         if session_totals.requests:
             parts = [C("35;1", label) + tag,
-                     C("36;1", ICON_IN + fmt_k(session_totals.total_input)),
-                     C("35;1", ICON_OUT + fmt_k(session_totals.output)),
+                     C("36;1", ICON_IN + fmt_m(session_totals.total_input)),
+                     C("35;1", ICON_OUT + fmt_m(session_totals.output)),
                      C("33;1", _money(pricing, session_totals.cost))]
         else:
             parts = [C("35;1", label) + tag,
@@ -157,8 +157,8 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
 
     if session_totals.requests:
         parts.append(C("2", "本次") + " "
-                     + C("36;1", ICON_IN + fmt_k(session_totals.total_input)) + " "
-                     + C("35;1", ICON_OUT + fmt_k(session_totals.output)) + " "
+                     + C("36;1", ICON_IN + fmt_m(session_totals.total_input)) + " "
+                     + C("35;1", ICON_OUT + fmt_m(session_totals.output)) + " "
                      + C("33;1", _money(pricing, session_totals.cost)))
     else:
         parts.append(C("2", "本次") + " " + C("2", "—"))
