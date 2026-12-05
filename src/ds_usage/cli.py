@@ -54,7 +54,8 @@ def main(argv=None) -> int:
         print(statusline_mod.render(path, pricing, args.root, args.style,
                                     model=payload.get("model"),
                                     session_id=payload.get("session_id") or payload.get("sessionId"),
-                                    ctx=payload.get("context_window")))
+                                    ctx=payload.get("context_window"),
+                                    effort=payload.get("effort")))
         return 0
 
     stats = {}

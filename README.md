@@ -5,10 +5,10 @@
 > 为什么需要它：Claude Code 自带的 `/cost` 只认 Anthropic 的模型名。当你把 `ANTHROPIC_BASE_URL` 指向 DeepSeek 后，模型名是 `deepseek-flash` 这类，Claude Code 认不出来，费用会显示成 0 或按 Anthropic 价格乱算。
 
 ```
-deepseek-flash[1m] │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78
+deepseek-flash[1m] (high) │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78
 ```
 
-最左边是当前模型，完整显示不做缩写（包括 `[1m]` 这类上下文标记）。往后四段依次是：**本次**（本会话输入 `↑`、输出 `↓`、花费）、**today**（今日全部会话的 token 总量与花费）、**ctx**（上下文窗口占用）、**余额**。
+最左边是当前模型，完整显示不做缩写（包括 `[1m]` 这类上下文标记），后面括号是当前思考等级（`effort.level`，老版本没有该字段时取 `CLAUDE_CODE_EFFORT_LEVEL`）。往后四段依次是：**本次**（本会话输入 `↑`、输出 `↓`、花费）、**today**（今日全部会话的 token 总量与花费）、**ctx**（上下文窗口占用）、**余额**。
 
 刚开新会话还没产生用量时，会自动退化成 today 累计，不会显示空白。
 
@@ -84,11 +84,11 @@ dsu --statusline     # 状态栏模式（Claude Code 会通过 stdin 传入会�
 
 | 样式 | 输出 |
 | --- | --- |
-| `full`（默认） | `deepseek-flash[1m] │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78` |
+| `full`（默认） | `deepseek-flash[1m] (high) │ 本次 ↑0.07M ↓656 ¥0.03 │ today 0.15M tokens ¥0.08 │ ctx 27% │ 余额 3.78` |
 | `compact` | `deepseek-flash[1m] ↑68.3k ↓656 ¥0.0183 · 4.91` |
 | `minimal` | `¥0.0840` |
 
-颜色：模型名紫、输入青、输出紫、金额黄、余额绿（低于 1 元转红）。`ctx` 按阈值变色：低于 50% 灰、50%~79% 黄、达到 80% 转红提示该 `/compact` 了。百分比优先取 Claude Code 传进来的 `context_window`，拿不到才回退到日志里最近一次请求的输入量。
+颜色：模型名紫、输入青、输出紫、金额黄、余额绿（低于 1 元转红）。`ctx` 按阈值变色：低于 50% 灰、50%~79% 黄、达到 80% 转红提示该 `/compact` 了。百分比优先用 payload 里的 `context_window.used_percentage`（Claude Code 已按实际窗口算好），其次用 `total_input_tokens / context_window_size`，都没有才回退到日志里最近一次请求的输入量。
 
 ## 环境变量
 
