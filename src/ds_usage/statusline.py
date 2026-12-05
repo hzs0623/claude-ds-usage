@@ -79,6 +79,11 @@ def _tokens(total_in: int, miss_in: int, out: int) -> str:
     return text + " " + C("1", ICON_OUT + fmt_k(out))
 
 
+def _sum_tokens(totals) -> str:
+    """今日总 token 量：输入（命中 + 未命中）加输出。"""
+    return C("36;1", "Σ" + fmt_k(totals.total_input + totals.output))
+
+
 def _money(pricing: Pricing, value: float) -> str:
     return "%s%.4f" % (pricing.currency, value)
 
@@ -118,8 +123,7 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
         else:
             parts = [C("35;1", label) + tag,
                      C("2", "today"),
-                     C("36;1", ICON_IN + fmt_k(today_totals.total_input)),
-                     C("35;1", ICON_OUT + fmt_k(today_totals.output)),
+                     _sum_tokens(today_totals),
                      C("33;1", _money(pricing, today_totals.cost))]
         if SHOW_BALANCE:
             balance, _ = balance_cached()
@@ -140,12 +144,10 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
                      + _tokens(session_totals.total_input,
                                session_totals.input + session_totals.cache_write,
                                session_totals.output))
-        parts.append(C("2", "today") + " " + C("33;1", _money(pricing, today_totals.cost)))
+        parts.append(C("2", "today") + " " + _sum_tokens(today_totals)
+                     + " " + C("2", "·") + " " + C("33;1", _money(pricing, today_totals.cost)))
     else:
-        parts.append(C("2", "today") + " "
-                     + _tokens(today_totals.total_input,
-                               today_totals.input + today_totals.cache_write,
-                               today_totals.output)
+        parts.append(C("2", "today") + " " + _sum_tokens(today_totals)
                      + " " + C("2", "·") + " " + C("33;1", _money(pricing, today_totals.cost)))
     if context_pct >= 80:
         parts.append(C("31;1", "上下文 %.0f%%" % context_pct))
