@@ -71,12 +71,33 @@ def today_cost(root: str, pricing: Pricing) -> float:
     return aggregate(today_records(root, pricing), pricing).cost
 
 
-def _tokens(total_in: int, miss_in: int, out: int) -> str:
-    """输入总量（括号内为未命中量）、输出量。"""
-    text = C("1", ICON_IN + fmt_k(total_in))
-    if miss_in:
-        text += " " + C("2", "(") + C("33", "未命中" + fmt_k(miss_in)) + C("2", ")")
-    return text + " " + C("1", ICON_OUT + fmt_k(out))
+def context_percent(ctx, session, has_session: bool) -> float:
+    """上下文占用百分比。
+
+    优先用 payload 里的 context_window（Claude Code 自己算好的，含缓存读写），
+    拿不到才回退到会话日志里最近一次请求的输入量。
+    """
+    used = size = 0
+    # payload 带了 context_window 就以它为准（新会话这里就是 0），没有才回退到日志
+    from_payload = isinstance(ctx, dict) and ctx.get("total_input_tokens") is not None
+    if from_payload:
+        used = ctx.get("total_input_tokens") or 0
+        size = ctx.get("context_window_size") or 0
+    else:
+        basis = session if has_session else []
+        used = max((r.usage.total_input for r in basis), default=0)
+    window = int(size or os.environ.get("DSU_CONTEXT_WINDOW", "1000000"))
+    if not window:
+        return 0.0
+    return min(used / float(window) * 100, 100)
+
+
+def _ctx_tone(pct: float) -> str:
+    if pct >= 80:
+        return "31;1"
+    if pct >= 50:
+        return "33"
+    return "37"
 
 
 def _sum_tokens(totals) -> str:
@@ -97,7 +118,7 @@ def _model_label(raw) -> str:
 
 
 def render(path: str, pricing: Pricing, root: str, style: str = "full", model=None,
-           session_id=None) -> str:
+           session_id=None, ctx=None) -> str:
     session = session_records(path, pricing)
     session_totals = aggregate(session, pricing)
 
@@ -131,26 +152,22 @@ def render(path: str, pricing: Pricing, root: str, style: str = "full", model=No
                       C("32;1", "%.2f" % balance if balance is not None else "—")]
         return " ".join(parts)
 
-    # 上下文占用：优先取本次会话最近一次请求的输入量
-    basis = session if session_totals.requests else today
-    context = max((r.usage.total_input for r in basis), default=0)
-    window = int(os.environ.get("DSU_CONTEXT_WINDOW", "1000000"))
-    context_pct = min(context / float(window) * 100, 100) if window else 0
-
     sep = C("2", "│")
     parts: List[str] = [C("35;1", label) + tag]
+
     if session_totals.requests:
         parts.append(C("2", "本次") + " "
-                     + _tokens(session_totals.total_input,
-                               session_totals.input + session_totals.cache_write,
-                               session_totals.output))
-        parts.append(C("2", "today") + " " + _sum_tokens(today_totals)
-                     + " " + C("2", "·") + " " + C("33;1", _money(pricing, today_totals.cost)))
+                     + C("36;1", ICON_IN + fmt_k(session_totals.total_input)) + " "
+                     + C("35;1", ICON_OUT + fmt_k(session_totals.output)) + " "
+                     + C("33;1", _money(pricing, session_totals.cost)))
     else:
-        parts.append(C("2", "today") + " " + _sum_tokens(today_totals)
-                     + " " + C("2", "·") + " " + C("33;1", _money(pricing, today_totals.cost)))
-    if context_pct >= 80:
-        parts.append(C("31;1", "上下文 %.0f%%" % context_pct))
+        parts.append(C("2", "本次") + " " + C("2", "—"))
+
+    parts.append(C("2", "today") + " " + _sum_tokens(today_totals) + " "
+                 + C("33;1", _money(pricing, today_totals.cost)))
+
+    pct = context_percent(ctx, session, bool(session_totals.requests))
+    parts.append(C("2", "ctx") + " " + C(_ctx_tone(pct), "%.0f%%" % pct))
     if SHOW_BALANCE:
         balance, stale = balance_cached()
         tone = "2" if balance is None else ("32" if stale else "32;1")
